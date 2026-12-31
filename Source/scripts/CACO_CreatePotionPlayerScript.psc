@@ -83,7 +83,8 @@ Event OnGetUp(ObjectReference akFurniture)
 	GoToState("")
 	furn = none
 	if akFurniture.HasKeyWord(WICraftingAlchemy)	
-		CACOQuest.FixIngConsumeFunction() ; schofida - set ingr magnitude back to configured globals
+		Float[] emptyArray
+		CACOQuest.FixIngConsumeFunction(emptyArray) ; schofida - set ingr magnitude back to configured globals
 	endif
 	;if akFurniture.HasKeyWord(WICraftingAlchemy)	
 	;	debug.notification("Moving Potions to Container")

@@ -3,7 +3,7 @@ Scriptname CACO_MCMScript extends SKI_ConfigBase
 	-	Added cosmetic changes to MCM descriptions for the potion distilling recipe toggle and the sliders for selling crops
 	-	Created new function that gets fired on player alias init or game load and when alchemy crafting window opens/closes
 		This function will adjust ingredient magnitudes to tone down ingredient values when eating.
-		New mechanic. There are a few special ingredients that will multiply the variable durations.
+				New mechanic. There are a few special ingredients that will multiply the variable durations.
 		New mechanic. Restoration durations are now 1, 10, 20
 }	
 int OIDAdditionalMinIngr
@@ -581,6 +581,7 @@ EndEvent
 
 
 Event OnOptionSelect(int option)
+	Float[] emptyArray
 	If (option == OIDAdditionalMinIngr)
 		if AdjustedMinVal == 0
 			SetTextOptionValue(option, "$CACOAdjusted")
@@ -668,7 +669,7 @@ Event OnOptionSelect(int option)
 		ChangeIngredientDuration(CACO_RestoreIngH2nd, 1, currentval, 0)
 		ChangeIngredientDuration(CACO_RestoreIngH3rd, 2, currentval, 0)
 		ChangeIngredientDuration(CACO_RestoreIngH4th, 3, currentval, 0)
-		FixIngConsumeFunction() ;schofida - set ingr magnitude for first effect (for eating)
+		FixIngConsumeFunction(emptyArray) ;schofida - set ingr magnitude for first effect (for eating)
 		if currentval == 0
 			AlchRestoreHealth_1sec.ClearEffectFlag(0x00008000)
 			AlchRestoreHealth_5sec.SetEffectFlag(0x00008000)		
@@ -731,7 +732,7 @@ Event OnOptionSelect(int option)
 		ChangeIngredientDuration(CACO_RestoreIngS2nd, 1, currentval, 0)
 		ChangeIngredientDuration(CACO_RestoreIngS3rd, 2, currentval, 0)
 		ChangeIngredientDuration(CACO_RestoreIngS4th, 3, currentval, 0)
-		FixIngConsumeFunction() ;schofida - set ingr magnitude for first effect (for eating)
+		FixIngConsumeFunction(emptyArray) ;schofida - set ingr magnitude for first effect (for eating)
 		if currentval == 0
 			AlchRestoreStamina_1sec.ClearEffectFlag(0x00008000)
 			AlchRestoreStamina_5sec.SetEffectFlag(0x00008000)		
@@ -785,7 +786,7 @@ Event OnOptionSelect(int option)
 		ChangeIngredientDuration(CACO_RestoreIngM2nd, 1, currentval, 0)
 		ChangeIngredientDuration(CACO_RestoreIngM3rd, 2, currentval, 0)
 		ChangeIngredientDuration(CACO_RestoreIngM4th, 3, currentval, 0)
-		FixIngConsumeFunction() ;schofida - set ingr magnitude for first effect (for eating)
+		FixIngConsumeFunction(emptyArray) ;schofida - set ingr magnitude for first effect (for eating)
 		if currentval == 0
 			AlchRestoreMagicka_1sec.ClearEffectFlag(0x00008000)
 			AlchRestoreMagicka_5sec.SetEffectFlag(0x00008000)		
@@ -1883,8 +1884,7 @@ endFunction
 ;						1 sec = CACO values
 ;						5 sec = REQ values X 2
 ;						10 sec = REQ values
-Function FixIngConsumeFunction(Float[] override = none)
-	Float[] ingrMag
+Function FixIngConsumeFunction(Float[] override)
 	int iIngr = REQ_CACO_FixIngConsume.Length as int
 	While iIngr
 		iIngr -= 1
@@ -1897,38 +1897,18 @@ Function FixIngConsumeFunction(Float[] override = none)
 		else
 			iduration = CACO_RestoreStaminaDuration.GetValue() as int
 		endif
-		if (override != none)
-			ingrMag	= override
+		if override.length
+			(CurrentIng as Ingredient).SetNthEffectMagnitude(0, (override[iIngr]))
 		else
 			if iduration == 2
-				ingrMag = REQ_CACO_REQIngrMags
+				(CurrentIng as Ingredient).SetNthEffectMagnitude(0, REQ_CACO_REQIngrMags[iIngr] as Float)
 			elseif iduration == 1
-				ingrMag = REQ_CACO_REQIngrMagsx2
+				(CurrentIng as Ingredient).SetNthEffectMagnitude(0, (REQ_CACO_REQIngrMagsx2[iIngr]))
 			else
-				ingrMag = REQ_CACO_CACOIngrMags
+				(CurrentIng as Ingredient).SetNthEffectMagnitude(0, (REQ_CACO_CACOIngrMags[iIngr]))
 			endif			
 		endif
-		(CurrentIng as Ingredient).SetNthEffectMagnitude(0, (ingrMag[iIngr]))
-		if iduration == 0
-			fxduration = 1
-		elseif iduration == 1
-			fxduration = 10  ;schofida - update duration
-		else
-			fxduration = 20  ;schofida - update duration
-		endif
-		if (fxduration > 1)
-			int factor = 1
-			int factorIndex = REQ_CACO_SpecialIngrs.Find(CurrentIng)
-			if (factorIndex > -1)
-				factor = REQ_CACO_SpecialIngrsMultiplier[factorIndex]
-			endif
-			if (override != none)
-				(CurrentIng as Ingredient).SetNthEffectDuration(0, fxduration * factor)
-			else
-				(CurrentIng as Ingredient).SetNthEffectDuration(0, (fxduration * factor) / 2)
-			endif
-		endif
-	endWhile	
+	endWhile
 EndFunction
 
 Function ChangeStackablePotions(formlist EffectFormList, string PrimeAV, keyword RelatedKW)

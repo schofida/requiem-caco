@@ -483,7 +483,8 @@ Function RunModCheck()
 	UpdateModIngredients(CACO_IngrRestoreStamina2nd, CACO_RestoreIngS2nd, 1, RestoreSDur, LastResS02, 0)
 	UpdateModIngredients(CACO_IngrRestoreStamina3rd, CACO_RestoreIngS3rd, 2, RestoreSDur, LastResS03, 0)
 	UpdateModIngredients(CACO_IngrRestoreStamina4th, CACO_RestoreIngS4th, 3, RestoreSDur, LastResS04, 0)
-	CACOQuest.FixIngConsumeFunction() ; Call ingredient fix on player load
+	Float[] emptyArray
+	CACOQuest.FixIngConsumeFunction(emptyArray) ; Call ingredient fix on player load
 endFunction
 
 
